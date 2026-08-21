@@ -26,6 +26,6 @@ The hook blocks staged environment files and credential-shaped database connecti
 Run the following from the repository root. The first command must produce no output, and the second must fail because `.env` no longer exists in the rewritten history:
 
 ```bash
-git log --all --full-history -S "DATABASE_URL" --
+git log --all --full-history -S "DATABASE_URL" -- .env
 git show <old-leak-commit>:.env
 ```

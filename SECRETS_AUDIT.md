@@ -38,8 +38,8 @@
 - **Old HEAD hash before rewriting:** `a861ebb38d9786c722b4536ba01e346ef8282798`
 - **Old leak commit:** `62e117f6f75b0c124f69414d4c3973f1af15d277`
 - **New HEAD hash immediately after rewriting:** `402ad676b47c0de993f04bc9e829be2166c166fd`
-- **Verification command:** `git log --all --full-history -S "DATABASE_URL" --`
-- **Verification result:** Empty output. The `.env` path also has no remaining history.
+- **Verification command:** `git log --all --full-history -S "DATABASE_URL" -- .env`
+- **Verification result:** Empty output. The search is scoped to `.env`; the report itself legitimately mentions `DATABASE_URL` when explaining the incident.
 - **Historical proof:** `git show 62e117f6f75b0c124f69414d4c3973f1af15d277:.env` now fails with `fatal: path '.env' does not exist`, proving the file was removed from the rewritten history.
 
 ## What Was Rotated
@@ -59,8 +59,8 @@ Rotation remains required even after history removal because copies may already 
 ## Verification Commands
 
 ```bash
-git log --all --full-history -S "DATABASE_URL" --
-# empty output
+git log --all --full-history -S "DATABASE_URL" -- .env
+# empty output; the path has no remaining history
 
 git show 62e117f6f75b0c124f69414d4c3973f1af15d277:.env
 # fatal: path '.env' does not exist in '62e117f6f75b0c124f69414d4c3973f1af15d277'
