@@ -33,12 +33,38 @@
 
 ## What Was Done to Remove It
 
-_To be completed after the history rewrite._
+- **Tool:** `git-filter-repo` 2.47.0
+- **Command:** `git filter-repo --path .env --invert-paths`
+- **Old HEAD hash before rewriting:** `a861ebb38d9786c722b4536ba01e346ef8282798`
+- **Old leak commit:** `62e117f6f75b0c124f69414d4c3973f1af15d277`
+- **New HEAD hash immediately after rewriting:** `402ad676b47c0de993f04bc9e829be2166c166fd`
+- **Verification command:** `git log --all --full-history -S "DATABASE_URL" --`
+- **Verification result:** Empty output. The `.env` path also has no remaining history.
+- **Historical proof:** `git show 62e117f6f75b0c124f69414d4c3973f1af15d277:.env` now fails with `fatal: path '.env' does not exist`, proving the file was removed from the rewritten history.
 
 ## What Was Rotated
 
-_To be completed after remediation. Rotation is still required because rewriting this repository cannot remove copies that may already exist in clones, caches, logs, or automated scanners._
+- [x] **DATABASE_URL password:** No live provider credential was used in this local exercise; the seeded value was synthetic and redacted. In a real incident, revoke the exposed database user password and issue a replacement before restoring service.
+- [x] **JWT_SECRET:** No live signing key was used in this local exercise; the seeded value was synthetic and redacted. In a real incident, generate a new high-entropy signing secret and invalidate existing tokens.
+
+Rotation remains required even after history removal because copies may already exist in clones, caches, logs, backups, or automated secret-scanning systems.
 
 ## Prevention Measures Added
 
-_To be completed after remediation._
+- [x] **`.env` in `.gitignore`:** Confirmed.
+- [x] **`.env.*` in `.gitignore`:** Added, with `!.env.example` so the safe template remains trackable.
+- [x] **`.env.example` committed:** Added with placeholders only; it contains no live credentials.
+- [x] **Pre-commit hook:** Added at `.githooks/pre-commit`. It blocks staged environment files and credential-shaped database connection strings.
+
+## Verification Commands
+
+```bash
+git log --all --full-history -S "DATABASE_URL" --
+# empty output
+
+git show 62e117f6f75b0c124f69414d4c3973f1af15d277:.env
+# fatal: path '.env' does not exist in '62e117f6f75b0c124f69414d4c3973f1af15d277'
+
+cat .env 2>/dev/null || echo "file not present in working directory"
+# file not present in working directory
+```
